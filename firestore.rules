@@ -1,0 +1,34 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function favoriteOk(data) {
+      return data.keys().hasOnly([
+          'name', 'slug', 'url', 'description', 'auth', 'https', 'cors',
+          'categoryName', 'categorySlug', 'createdAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 160
+        && data.url is string && data.url.size() >= 8 && data.url.size() <= 500
+        && data.description is string && data.description.size() <= 400
+        && data.auth is string && data.auth.size() <= 40
+        && data.https is bool
+        && data.cors is string && data.cors.size() <= 20
+        && data.categoryName is string && data.categoryName.size() >= 1 && data.categoryName.size() <= 80
+        && data.categorySlug is string && data.categorySlug.size() >= 1 && data.categorySlug.size() <= 80
+        && data.createdAt == request.time;
+    }
+
+    match /users/{uid}/favorites/{apiId} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && apiId.matches('^[0-9]{1,12}$')
+        && favoriteOk(request.resource.data);
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+  }
+}
