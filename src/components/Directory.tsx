@@ -37,6 +37,10 @@ export function Directory() {
   }, [qParam]);
 
   useEffect(() => {
+    if (category) window.scrollTo(0, 0);
+  }, [category]);
+
+  useEffect(() => {
     let cancel = false;
     fetch("/catalog.json")
       .then((response) => {
@@ -178,6 +182,11 @@ export function Directory() {
         <button type="button" className="chip" onClick={pickRandom} disabled={!catalog}>
           Random
         </button>
+        {category ? (
+          <Link href={`/examples/${category}`} className="chip">
+            Examples
+          </Link>
+        ) : null}
         {searched ? (
           <>
             <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>

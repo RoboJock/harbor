@@ -464,7 +464,34 @@ select {
 
 .faq-list p { margin: 0; }
 
-.hint, .status, .result-count { color: var(--muted); }
+.filters a.chip {
+  color: inherit;
+  text-decoration: none;
+}
+
+.examples { max-width: 40rem; padding-top: 8px; }
+
+.examples-back { margin: 0 0 12px; }
+
+.example-list {
+  list-style: none;
+  margin: 28px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 22px;
+}
+
+.example-list a {
+  font-weight: 600;
+  font-size: 18px;
+}
+
+.example-list p { margin: 6px 0 0; }
+
+.example-uses {
+  color: var(--muted);
+  font-size: 14px;
+}
 
 .cat-blurb {
   margin: 22px 0 0;
