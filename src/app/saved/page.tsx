@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Saved } from "../../components/Saved";
 
 export const metadata: Metadata = {
-  title: "Saved",
+  title: "Favorited",
 };
 
 export default function SavedPage() {

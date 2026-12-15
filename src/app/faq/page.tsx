@@ -7,51 +7,47 @@ export const metadata: Metadata = {
 const questions = [
   {
     q: "What is an API?",
-    a: "An API is a way for one program to ask another program for something. You send a request, and it sends data back. A weather app can ask a weather API for today’s forecast instead of measuring the sky itself.",
+    a: "It’s how one app asks another app for something. Think of a weather app. It doesn’t measure the sky. It asks a weather service, and that service sends the forecast back.",
   },
   {
     q: "What are APIs used for?",
-    a: "Apps use them to fetch data or do a job: look up a place, send an email, check a price, sign someone in, or pull a news story. Harbor lists free public ones you can try.",
+    a: "Mostly to borrow something someone else already built. A map, a login, a price, a song list, today’s news. You don’t have to make that part yourself.",
   },
   {
     q: "What is a public API?",
-    a: "A public API is one the maker lets other people use. Many on this list are free to try. Some still ask you to sign up before they answer.",
+    a: "The people who made it published it so others can use it. A lot of the ones here are free to try. Some still want you to make an account first.",
   },
   {
     q: "What does “No key” mean?",
-    a: "You can call it without a secret code. The address is enough. The owner may still limit how often you can ask.",
+    a: "You don’t need a signup code. The link is enough to try it. They can still slow you down if you ask too many times.",
   },
   {
     q: "What does “API key” mean?",
-    a: "An API key is a private code the owner gives you, usually after you sign up. You send it with each request so they know who is asking. Keep it out of public pages.",
+    a: "A private code they give you after you sign up. You send it along so they know the request is yours. Treat it like a password, and don’t paste it where other people can see it.",
   },
   {
     q: "What is OAuth?",
-    a: "OAuth lets an app act for a person without taking their password. You sign in at the service, and it hands the app a limited pass. “Sign in with Google” works this way.",
+    a: "A sign-in handshake. Instead of handing an app your password, you log in at the real service, like Google, and it tells the app, “This person said yes, and only for these things.” The app gets a temporary pass, not your password.",
   },
   {
     q: "What does HTTPS mean?",
-    a: "HTTPS means the request travels over an encrypted connection, so other people on the network can’t easily read it. The HTTPS filter keeps only APIs that support that.",
+    a: "The conversation is locked while it travels, so someone on the same network can’t just read it. If a listing says HTTPS, that lock is available. The HTTPS filter hides the ones that don’t offer it.",
   },
   {
     q: "What does “CORS open” mean?",
-    a: "CORS is a browser rule about which websites may call an API directly. Open means a page in the browser can call it. If it isn’t open, a server you control can still call it. The browser is the part that gets blocked.",
-  },
-  {
-    q: "How do categories work?",
-    a: "Categories group APIs by topic, such as weather or books. The number under a name is how many APIs are in that group. Open one to see them and a short note on what they cover.",
+    a: "Browsers are picky about which websites can talk to an API directly. CORS open means a page in the browser is allowed to call it. If it isn’t open, the call can still work from a server you run. The browser is what says no.",
   },
   {
     q: "How do I use an API I find here?",
-    a: "Open its docs from the result. The docs show the address to call and what comes back. If it needs a key or OAuth, sign up with that provider first.",
+    a: "Open Docs on the listing. That page is from the people who made it, and it shows the link to use and what you get back. If it needs a key or a sign-in, do that on their site first. Harbor only helps you find it.",
   },
   {
     q: "What happens when I save an API?",
-    a: "Saving keeps it on your account so you can come back. Harbor does not call the API for you. You still follow that provider’s docs and terms.",
+    a: "It stays on your account so you can find it later. That’s all. Harbor doesn’t run the API for you.",
   },
   {
     q: "Where does the list come from?",
-    a: "Listings come from the public APIs directory. Harbor keeps a copy so search stays fast. A provider can change limits, price, or shut down, so check their site before you rely on one.",
+    a: "We take it from the public APIs directory and keep our own copy, so search doesn’t have to wait on them. Each API’s owners can change the rules, start charging, or take it down. If you plan to build on one, read their site.",
     source: true,
   },
 ];
@@ -68,9 +64,9 @@ export default function FaqPage() {
             <p>
               {item.source ? (
                 <>
-                  Listings come from the <a href="https://publicapis.lol">public APIs directory</a>. Harbor keeps a copy so
-                  search stays fast. A provider can change limits, price, or shut down, so check their site before you rely
-                  on one.
+                  We take it from the <a href="https://publicapis.lol">public APIs directory</a> and keep our own copy, so
+                  search doesn’t have to wait on them. Each API’s owners can change the rules, start charging, or take it
+                  down. If you plan to build on one, read their site.
                 </>
               ) : (
                 item.a

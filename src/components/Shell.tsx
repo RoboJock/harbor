@@ -13,12 +13,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const { user, ready, notice, setAuthOpen, signOut } = useAuth();
   const onSaved = pathname === "/saved";
   const onHome = pathname === "/";
-  const homeIdle = pathname === "/" && !(params.get("q") ?? "").trim() && !params.get("category");
+  const homeIdle = pathname === "/" && !(params.get("q") ?? "").trim() && !params.get("category") && !params.get("api");
 
   return (
     <div className={homeIdle ? "page home-page" : "page"}>
       <header className="top">
-        <ThemeToggle />
         {onHome ? null : (
           <Link href="/" className="corner-mark">
             Harbor
@@ -28,11 +27,11 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link href="/faq" aria-current={pathname === "/faq" ? "page" : undefined}>
             FAQ
           </Link>
-          <Link href="/saved" aria-current={onSaved ? "page" : undefined}>
-            Saved
-          </Link>
           {user ? (
             <>
+              <Link href="/saved" aria-current={onSaved ? "page" : undefined}>
+                Favorited
+              </Link>
               <span className="email" title={user.email}>
                 {user.email}
               </span>
@@ -45,6 +44,7 @@ export function Shell({ children }: { children: ReactNode }) {
               Sign in
             </button>
           )}
+          <ThemeToggle />
         </nav>
       </header>
       {notice ? (

@@ -244,7 +244,7 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
 
 .stage.home .filters {
   justify-content: center;
-  margin-top: 26px;
+  margin-top: 18px;
 }
 
 .cat-section {
@@ -626,6 +626,8 @@ select {
   color: var(--muted);
   cursor: pointer;
 }
+
+.theme-toggle:hover { border-color: var(--sea); }
 
 .theme-toggle svg { width: 16px; height: 16px; }
 

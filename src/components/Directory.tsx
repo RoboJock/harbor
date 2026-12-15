@@ -26,6 +26,7 @@ export function Directory() {
   const auth = params.get("auth") ?? "any";
   const httpsOnly = params.get("https") === "yes";
   const cors = params.get("cors") ?? "any";
+  const api = params.get("api") ?? "";
   const filters = { q, category, auth, httpsOnly, cors };
 
   useEffect(() => {
@@ -81,11 +82,11 @@ export function Directory() {
 
   const results = useMemo(() => {
     if (!catalog) return [];
-    return catalog.items.filter((item) => matches(item, filters));
-  }, [catalog, q, category, auth, httpsOnly, cors]);
+    return catalog.items.filter((item) => (!api || item.slug === api) && matches(item, filters));
+  }, [catalog, q, category, auth, httpsOnly, cors, api]);
 
   const listed = categories.filter((item) => item.count > 0 || item.slug === category);
-  const browsing = !q.trim() && !category;
+  const browsing = !q.trim() && !category && !api;
 
   useEffect(() => {
     if (!browsing || !catalog || categoriesHeld) return;
@@ -112,23 +113,29 @@ export function Directory() {
     buttons.forEach((button) => observer.observe(button));
     return () => observer.disconnect();
   }, [browsing, catalog, categoriesHeld, listed.length]);
+  const searched = q.trim().length > 0;
   const filtersOn = auth !== "any" || httpsOnly || cors !== "any";
   const activeName = categories.find((item) => item.slug === category)?.name ?? "this category";
   const updated = catalog?.updated
     ? new Date(catalog.updated).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })
     : "";
 
+  function pickRandom() {
+    if (!catalog || catalog.items.length === 0) return;
+    const choice = catalog.items[Math.floor(Math.random() * catalog.items.length)];
+    writtenQuery.current = "";
+    setQ("");
+    update({ q: null, category: null, api: choice.slug });
+  }
+
   function pickAuth(next: string | null) {
     update({ auth: next });
   }
 
-  function filterHref() {
-    const search = new URLSearchParams();
-    if (auth !== "any") search.set("auth", auth);
-    if (httpsOnly) search.set("https", "yes");
-    if (cors === "yes" || cors === "no") search.set("cors", cors);
-    const text = search.toString();
-    return text ? `/?${text}` : "/";
+  function goHome() {
+    writtenQuery.current = "";
+    setQ("");
+    update({ q: null, category: null, api: null, auth: null, https: null, cors: null });
   }
 
   return (
@@ -139,7 +146,7 @@ export function Directory() {
         {browsing ? (
           "Harbor"
         ) : (
-          <Link href={filterHref()} onClick={() => { writtenQuery.current = ""; }}>
+          <Link href="/" onClick={(event) => { event.preventDefault(); goHome(); }}>
             Harbor
           </Link>
         )}
@@ -161,35 +168,43 @@ export function Directory() {
               const value = event.target.value;
               writtenQuery.current = value;
               setQ(value);
-              update({ q: value || null });
+              if (!value.trim()) update({ q: null, api: null, auth: null, https: null, cors: null });
+              else update({ q: value, api: null });
             }}
           />
         </div>
       </form>
       <div className="filters">
-        <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>
-          No key
+        <button type="button" className="chip" onClick={pickRandom} disabled={!catalog}>
+          Random
         </button>
-        <button type="button" className="chip" aria-pressed={auth === "apiKey"} onClick={() => pickAuth(auth === "apiKey" ? null : "apiKey")}>
-          API key
-        </button>
-        <button type="button" className="chip" aria-pressed={auth === "OAuth"} onClick={() => pickAuth(auth === "OAuth" ? null : "OAuth")}>
-          OAuth
-        </button>
-        <button type="button" className="chip" aria-pressed={httpsOnly} onClick={() => update({ https: httpsOnly ? null : "yes" })}>
-          HTTPS
-        </button>
-        <button type="button" className="chip" aria-pressed={cors === "yes"} onClick={() => update({ cors: cors === "yes" ? null : "yes" })}>
-          CORS open
-        </button>
-        {!browsing ? (
-          <button type="button" className="linkish" onClick={() => update({ q: null, category: null })}>
-            All categories
-          </button>
+        {searched ? (
+          <>
+            <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>
+              No key
+            </button>
+            <button type="button" className="chip" aria-pressed={auth === "apiKey"} onClick={() => pickAuth(auth === "apiKey" ? null : "apiKey")}>
+              API key
+            </button>
+            <button type="button" className="chip" aria-pressed={auth === "OAuth"} onClick={() => pickAuth(auth === "OAuth" ? null : "OAuth")}>
+              OAuth
+            </button>
+            <button type="button" className="chip" aria-pressed={httpsOnly} onClick={() => update({ https: httpsOnly ? null : "yes" })}>
+              HTTPS
+            </button>
+            <button type="button" className="chip" aria-pressed={cors === "yes"} onClick={() => update({ cors: cors === "yes" ? null : "yes" })}>
+              CORS open
+            </button>
+            {filtersOn ? (
+              <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null })}>
+                Clear
+              </button>
+            ) : null}
+          </>
         ) : null}
-        {filtersOn ? (
-          <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null })}>
-            Clear
+        {!browsing ? (
+          <button type="button" className="linkish" onClick={goHome}>
+            All categories
           </button>
         ) : null}
       </div>
@@ -212,7 +227,7 @@ export function Directory() {
                   type="button"
                   className="cat-button"
                   aria-label={`${item.name}, ${item.count} ${item.count === 1 ? "API" : "APIs"}`}
-                  onClick={() => update({ category: item.slug })}
+                  onClick={() => update({ category: item.slug, api: null })}
                 >
                   <CategoryIcon slug={item.slug} />
                   <span className="cat-copy">
@@ -243,7 +258,7 @@ export function Directory() {
           {q.trim() ? ` matching “${q.trim()}”` : ""}
           {updated ? ` · list updated ${updated}` : ""}
         </p>
-        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}`} />
+        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}|${api}`} />
       </>
     ) : null}
     </div>
