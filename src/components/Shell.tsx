@@ -1,25 +1,28 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import type { ReactNode } from "react";
 import { AuthDialog } from "./AuthDialog";
 import { useAuth } from "./AuthProvider";
+import { ThemeToggle } from "./ThemeToggle";
 
 export function Shell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const params = useSearchParams();
   const { user, ready, notice, setAuthOpen, signOut } = useAuth();
   const onSaved = pathname === "/saved";
+  const homeIdle = pathname === "/" && !(params.get("q") ?? "").trim() && !params.get("category");
 
   return (
-    <div className="page">
+    <div className={homeIdle ? "page home-page" : "page"}>
       <header className="top">
-        <h1>
-          <Link href="/" className="mark">
+        <ThemeToggle />
+        {onSaved ? (
+          <Link href="/" className="corner-mark">
             Harbor
           </Link>
-        </h1>
-        <p className="tag">Find free public APIs. Save the ones you want to come back to.</p>
+        ) : null}
         <nav className="nav">
           <Link href="/saved" aria-current={onSaved ? "page" : undefined}>
             Saved
@@ -34,7 +37,7 @@ export function Shell({ children }: { children: ReactNode }) {
               </button>
             </>
           ) : (
-            <button type="button" className="sign-in" onClick={() => setAuthOpen(true)} disabled={!ready}>
+            <button type="button" className="linkish" onClick={() => setAuthOpen(true)} disabled={!ready}>
               Sign in
             </button>
           )}

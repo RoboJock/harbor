@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Fraunces, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import { Suspense } from "react";
 import { AuthProvider } from "../components/AuthProvider";
 import { Shell } from "../components/Shell";
 import "./globals.css";
@@ -33,10 +34,17 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${display.variable} ${sans.variable} ${mono.variable}`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("harbor-theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}`,
+          }}
+        />
         <AuthProvider>
-          <Shell>{children}</Shell>
+          <Suspense fallback={<div className="page" />}>
+            <Shell>{children}</Shell>
+          </Suspense>
         </AuthProvider>
       </body>
     </html>

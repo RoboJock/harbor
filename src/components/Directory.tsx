@@ -1,11 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { readCatalog } from "../lib/catalog";
 import { matches } from "../lib/filter";
 import type { Catalog } from "../lib/types";
 import { ApiList } from "./ApiList";
+import { CategoryIcon } from "./CategoryIcon";
 
 export function Directory() {
   const params = useSearchParams();
@@ -13,6 +15,8 @@ export function Directory() {
   const pathname = usePathname();
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
+  const [categoriesHeld, setCategoriesHeld] = useState(false);
+  const gridRef = useRef<HTMLUListElement>(null);
 
   const qParam = params.get("q") ?? "";
   const [q, setQ] = useState(qParam);
@@ -80,55 +84,78 @@ export function Directory() {
   }, [catalog, q, category, auth, httpsOnly, cors]);
 
   const listed = categories.filter((item) => item.count > 0 || item.slug === category);
-  const matchCount = categories.reduce((sum, item) => sum + item.count, 0);
   const browsing = !q.trim() && !category;
+
+  useEffect(() => {
+    if (!browsing || !catalog || categoriesHeld) return;
+    const grid = gridRef.current;
+    if (!grid) return;
+    const buttons = [...grid.querySelectorAll<HTMLButtonElement>(".cat-button")];
+    const last = buttons[buttons.length - 1];
+    if (!last) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          if (entry.target === last) {
+            setCategoriesHeld(true);
+            return;
+          }
+          if (entry.intersectionRatio >= 0.45) entry.target.classList.add("is-in");
+        }
+      },
+      { threshold: [0, 0.45] },
+    );
+
+    buttons.forEach((button) => observer.observe(button));
+    return () => observer.disconnect();
+  }, [browsing, catalog, categoriesHeld, listed.length]);
   const filtersOn = auth !== "any" || httpsOnly || cors !== "any";
   const activeName = categories.find((item) => item.slug === category)?.name ?? "this category";
   const updated = catalog?.updated
     ? new Date(catalog.updated).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })
     : "";
 
-  return (
-    <div className="workspace">
-      <aside className="sidebar">
-        <p className="side-label">Categories</p>
-        <ul className="cat-list">
-          <li>
-            <button type="button" aria-current={!category ? "true" : undefined} onClick={() => update({ category: null })}>
-              <span>All categories</span>
-              <span className="count">{matchCount.toLocaleString()}</span>
-            </button>
-          </li>
-          {listed.map((item) => (
-            <li key={item.slug}>
-              <button
-                type="button"
-                aria-current={category === item.slug ? "true" : undefined}
-                onClick={() => update({ category: category === item.slug ? null : item.slug })}
-              >
-                <span>{item.name}</span>
-                <span className="count">{item.count.toLocaleString()}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </aside>
+  function pickAuth(next: string | null) {
+    update({ auth: next });
+  }
 
-      <section className="desk">
-        <form
-          className="search-form"
-          role="search"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <label className="search-label" htmlFor="api-search">
-            Search
-          </label>
+  function filterHref() {
+    const search = new URLSearchParams();
+    if (auth !== "any") search.set("auth", auth);
+    if (httpsOnly) search.set("https", "yes");
+    if (cors === "yes" || cors === "no") search.set("cors", cors);
+    const text = search.toString();
+    return text ? `/?${text}` : "/";
+  }
+
+  return (
+  <div className={browsing ? "stage home" : "stage desk"}>
+    <div className={browsing ? "home-fold" : undefined}>
+    <div className="stage-top">
+      <h1 className={browsing ? "home-name" : "results-mark"}>
+        {browsing ? (
+          "Harbor"
+        ) : (
+          <Link href={filterHref()} onClick={() => { writtenQuery.current = ""; }}>
+            Harbor
+          </Link>
+        )}
+      </h1>
+      <form className="search-form" role="search" onSubmit={(event) => event.preventDefault()}>
+        <label className="search-label" htmlFor="api-search">
+          Search
+        </label>
+        <div className="search-shell">
+          <SearchIcon />
           <input
             id="api-search"
-            className="search"
+            className="search-pill"
             value={q}
-            placeholder="Search by name or what it does"
+            placeholder="Search for your desired API"
             spellCheck={false}
+            autoFocus={browsing}
             onChange={(event) => {
               const value = event.target.value;
               writtenQuery.current = value;
@@ -136,80 +163,87 @@ export function Directory() {
               update({ q: value || null });
             }}
           />
-        </form>
-
-        <div className="filters">
-          <label>
-            Auth
-            <select value={auth} onChange={(event) => update({ auth: event.target.value === "any" ? null : event.target.value })}>
-              <option value="any">Any auth</option>
-              <option value="none">No key</option>
-              <option value="apiKey">API key</option>
-              <option value="OAuth">OAuth</option>
-              <option value="other">Other</option>
-            </select>
-          </label>
-          <button type="button" className="chip" aria-pressed={httpsOnly} onClick={() => update({ https: httpsOnly ? null : "yes" })}>
-            HTTPS only
-          </button>
-          <label>
-            CORS
-            <select value={cors === "yes" || cors === "no" ? cors : "any"} onChange={(event) => update({ cors: event.target.value === "any" ? null : event.target.value })}>
-              <option value="any">Any CORS</option>
-              <option value="yes">CORS open</option>
-              <option value="no">No CORS</option>
-            </select>
-          </label>
-          {filtersOn ? (
-            <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null })}>
-              Clear filters
-            </button>
-          ) : null}
         </div>
-
-        <label className="category-select">
-          Category
-          <select value={category} onChange={(event) => update({ category: event.target.value || null })}>
-            <option value="">All categories</option>
-            {listed.map((item) => (
-              <option key={item.slug} value={item.slug}>
-                {item.name} ({item.count})
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {error ? <p className="status">{error}</p> : null}
-        {!catalog && !error ? <p className="status">Loading the list…</p> : null}
-
-        {catalog && browsing ? (
-          <div className="intro">
-            <p className="stat">{catalog.items.length.toLocaleString()}</p>
-            <p>
-              free APIs across {categories.length} categories. Search by name, or pick a category. Results stay grouped
-              by category.
-            </p>
-            {updated ? <p className="hint">List updated {updated}.</p> : null}
-            {filtersOn ? <p className="hint">Filters are on, so the category counts are smaller than the full list.</p> : null}
-          </div>
+      </form>
+      <div className="filters">
+        <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>
+          No key
+        </button>
+        <button type="button" className="chip" aria-pressed={auth === "apiKey"} onClick={() => pickAuth(auth === "apiKey" ? null : "apiKey")}>
+          API key
+        </button>
+        <button type="button" className="chip" aria-pressed={auth === "OAuth"} onClick={() => pickAuth(auth === "OAuth" ? null : "OAuth")}>
+          OAuth
+        </button>
+        <button type="button" className="chip" aria-pressed={httpsOnly} onClick={() => update({ https: httpsOnly ? null : "yes" })}>
+          HTTPS
+        </button>
+        <button type="button" className="chip" aria-pressed={cors === "yes"} onClick={() => update({ cors: cors === "yes" ? null : "yes" })}>
+          CORS open
+        </button>
+        {!browsing ? (
+          <button type="button" className="linkish" onClick={() => update({ q: null, category: null })}>
+            All categories
+          </button>
         ) : null}
-
-        {catalog && !browsing && results.length === 0 ? (
-          <p className="status">
-            {category ? `Nothing in ${activeName} matches.` : "Nothing matches. Try another word, or clear the filters."}
-          </p>
+        {filtersOn ? (
+          <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null })}>
+            Clear
+          </button>
         ) : null}
-
-        {catalog && !browsing && results.length > 0 ? (
-          <>
-            <p className="result-count">
-              {results.length.toLocaleString()} {results.length === 1 ? "API" : "APIs"}
-              {q.trim() ? ` matching “${q.trim()}”` : ""}
-            </p>
-            <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}`} />
-          </>
-        ) : null}
-      </section>
+      </div>
     </div>
+
+    {error ? <p className="status">{error}</p> : null}
+    {!catalog && !error ? <p className="status">Loading the list…</p> : null}
+    {catalog && browsing ? <p className="reveal-hint">Scroll to reveal categories</p> : null}
+    </div>
+
+    {catalog && browsing ? (
+      <section className={categoriesHeld ? "cat-section is-held" : "cat-section"} aria-label="Categories">
+        {listed.length === 0 ? (
+          <p className="status">No categories match these filters.</p>
+        ) : (
+          <ul className="cat-grid" ref={gridRef}>
+            {listed.map((item) => (
+              <li key={item.slug}>
+                <button type="button" className="cat-button" onClick={() => update({ category: item.slug })}>
+                  <CategoryIcon slug={item.slug} />
+                  <span>{item.name}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ) : null}
+
+    {catalog && !browsing && results.length === 0 ? (
+      <p className="status">
+        {category ? `Nothing in ${activeName} matches.` : "Nothing matches. Try another word, or clear the filters."}
+      </p>
+    ) : null}
+
+    {catalog && !browsing && results.length > 0 ? (
+      <>
+        <p className="result-count">
+          {results.length.toLocaleString()} {results.length === 1 ? "API" : "APIs"}
+          {category ? ` in ${activeName}` : ""}
+          {q.trim() ? ` matching “${q.trim()}”` : ""}
+          {updated ? ` · list updated ${updated}` : ""}
+        </p>
+        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}`} />
+      </>
+    ) : null}
+    </div>
+  );
+}
+
+function SearchIcon() {
+  return (
+    <svg className="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M15.5 15.5 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </svg>
   );
 }
