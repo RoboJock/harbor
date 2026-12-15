@@ -2,10 +2,13 @@ import type { ApiEntry } from "./types";
 
 export function matches(
   item: ApiEntry,
-  filters: { q: string; category: string; auth: string; httpsOnly: boolean; cors: string },
+  filters: { q: string; category: string; auth: string; httpsOnly: boolean; cors: string; price: string },
   ignoreCategory = false,
 ) {
   if (!ignoreCategory && filters.category && item.categorySlug !== filters.category) return false;
+  if (filters.price === "free" && item.pricing !== "free") return false;
+  if (filters.price === "paid" && item.pricing !== "paid") return false;
+  if (filters.price === "freeplus" && item.pricing !== "freemium") return false;
   if (filters.httpsOnly && !item.https) return false;
   if ((filters.cors === "yes" || filters.cors === "no") && item.cors !== filters.cors) return false;
   if (filters.auth === "none" && item.auth) return false;
@@ -31,7 +34,14 @@ export function byCategory(a: ApiEntry, b: ApiEntry) {
 export function authLabel(auth: string | null) {
   if (!auth) return "No key";
   if (auth === "apiKey") return "API key";
+  if (auth === "unknown") return "Auth unknown";
   return auth;
+}
+
+export function priceLabel(pricing: "free" | "paid" | "freemium") {
+  if (pricing === "paid") return "Paid";
+  if (pricing === "freemium") return "Free+";
+  return "Free";
 }
 
 export function corsLabel(cors: string) {

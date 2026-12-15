@@ -9,6 +9,7 @@ export type ApiEntry = {
   cors: string;
   categoryName: string;
   categorySlug: string;
+  pricing: "free" | "paid" | "freemium";
 };
 
 export type Catalog = {

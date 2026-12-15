@@ -18,6 +18,8 @@ export function Directory() {
   const [error, setError] = useState("");
   const [categoriesHeld, setCategoriesHeld] = useState(false);
   const gridRef = useRef<HTMLUListElement>(null);
+  const categorySectionRef = useRef<HTMLElement>(null);
+  const openCategories = useRef(false);
 
   const qParam = params.get("q") ?? "";
   const [q, setQ] = useState(qParam);
@@ -26,8 +28,9 @@ export function Directory() {
   const auth = params.get("auth") ?? "any";
   const httpsOnly = params.get("https") === "yes";
   const cors = params.get("cors") ?? "any";
+  const price = params.get("price") ?? "any";
   const api = params.get("api") ?? "";
-  const filters = { q, category, auth, httpsOnly, cors };
+  const filters = { q, category, auth, httpsOnly, cors, price };
 
   useEffect(() => {
     if (qParam !== writtenQuery.current) {
@@ -82,15 +85,26 @@ export function Directory() {
     return [...names.entries()]
       .map(([slug, name]) => ({ slug, name, count: counts.get(slug) ?? 0 }))
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog, q, category, auth, httpsOnly, cors]);
+  }, [catalog, q, category, auth, httpsOnly, cors, price]);
 
   const results = useMemo(() => {
     if (!catalog) return [];
     return catalog.items.filter((item) => (!api || item.slug === api) && matches(item, filters));
-  }, [catalog, q, category, auth, httpsOnly, cors, api]);
+  }, [catalog, q, category, auth, httpsOnly, cors, price, api]);
 
   const listed = categories.filter((item) => item.count > 0 || item.slug === category);
   const browsing = !q.trim() && !category && !api;
+
+  useEffect(() => {
+    if (!browsing || !openCategories.current) return;
+    const section = categorySectionRef.current;
+    if (!section) return;
+    openCategories.current = false;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      section.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    });
+  }, [browsing, catalog]);
 
   useEffect(() => {
     if (!browsing || !catalog || categoriesHeld) return;
@@ -118,7 +132,7 @@ export function Directory() {
     return () => observer.disconnect();
   }, [browsing, catalog, categoriesHeld, listed.length]);
   const searched = q.trim().length > 0;
-  const filtersOn = auth !== "any" || httpsOnly || cors !== "any";
+  const filtersOn = auth !== "any" || httpsOnly || cors !== "any" || price !== "any";
   const activeName = categories.find((item) => item.slug === category)?.name ?? "this category";
   const updated = catalog?.updated
     ? new Date(catalog.updated).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" })
@@ -126,7 +140,9 @@ export function Directory() {
 
   function pickRandom() {
     if (!catalog || catalog.items.length === 0) return;
-    const choice = catalog.items[Math.floor(Math.random() * catalog.items.length)];
+    const pool = price === "any" ? catalog.items : catalog.items.filter((item) => item.pricing === price);
+    if (pool.length === 0) return;
+    const choice = pool[Math.floor(Math.random() * pool.length)];
     writtenQuery.current = "";
     setQ("");
     update({ q: null, category: null, api: choice.slug });
@@ -139,7 +155,17 @@ export function Directory() {
   function goHome() {
     writtenQuery.current = "";
     setQ("");
-    update({ q: null, category: null, api: null, auth: null, https: null, cors: null });
+    update({ q: null, category: null, api: null, auth: null, https: null, cors: null, price: null });
+  }
+
+  function pickPrice(next: string | null) {
+    update({ price: next });
+  }
+
+  function showAllCategories() {
+    openCategories.current = true;
+    setCategoriesHeld(true);
+    goHome();
   }
 
   return (
@@ -187,6 +213,24 @@ export function Directory() {
             Examples
           </Link>
         ) : null}
+        {searched || category ? (
+          <>
+            <button type="button" className="chip" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
+              Free
+            </button>
+            <button type="button" className="chip" aria-pressed={price === "freeplus"} onClick={() => pickPrice(price === "freeplus" ? null : "freeplus")}>
+              Free+
+            </button>
+            <button type="button" className="chip" aria-pressed={price === "paid"} onClick={() => pickPrice(price === "paid" ? null : "paid")}>
+              Paid
+            </button>
+            {category && !searched && price !== "any" ? (
+              <button type="button" className="linkish" onClick={() => pickPrice(null)}>
+                Clear
+              </button>
+            ) : null}
+          </>
+        ) : null}
         {searched ? (
           <>
             <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>
@@ -205,14 +249,14 @@ export function Directory() {
               CORS open
             </button>
             {filtersOn ? (
-              <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null })}>
+              <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null, price: null })}>
                 Clear
               </button>
             ) : null}
           </>
         ) : null}
         {!browsing ? (
-          <button type="button" className="linkish" onClick={goHome}>
+          <button type="button" className="linkish" onClick={showAllCategories}>
             All categories
           </button>
         ) : null}
@@ -225,7 +269,23 @@ export function Directory() {
     </div>
 
     {catalog && browsing ? (
-      <section className={categoriesHeld ? "cat-section is-held" : "cat-section"} aria-label="Categories">
+      <section ref={categorySectionRef} className={categoriesHeld ? "cat-section is-held" : "cat-section"} aria-label="Categories">
+        <div className="filters cat-price">
+          <button type="button" className="chip" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
+            Free
+          </button>
+          <button type="button" className="chip" aria-pressed={price === "freeplus"} onClick={() => pickPrice(price === "freeplus" ? null : "freeplus")}>
+            Free+
+          </button>
+          <button type="button" className="chip" aria-pressed={price === "paid"} onClick={() => pickPrice(price === "paid" ? null : "paid")}>
+            Paid
+          </button>
+          {price !== "any" ? (
+            <button type="button" className="linkish" onClick={() => pickPrice(null)}>
+              Clear
+            </button>
+          ) : null}
+        </div>
         {listed.length === 0 ? (
           <p className="status">No categories match these filters.</p>
         ) : (
@@ -267,7 +327,7 @@ export function Directory() {
           {q.trim() ? ` matching “${q.trim()}”` : ""}
           {updated ? ` · list updated ${updated}` : ""}
         </p>
-        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}|${api}`} />
+        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}|${price}|${api}`} />
       </>
     ) : null}
     </div>

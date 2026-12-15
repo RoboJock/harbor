@@ -46,6 +46,10 @@ const questions = [
     a: "It stays on your account so you can find it later. That’s all. Harbor doesn’t run the API for you.",
   },
   {
+    q: "What do Free, Free+, and Paid mean?",
+    a: "Free means you can use it without buying a plan. Paid means the provider charges. Free+ means there is a free version and a paid version. Those buttons filter the category boxes, and they filter the list after you search or open a category.",
+  },
+  {
     q: "Where does the list come from?",
     a: "We take it from the public APIs directory and keep our own copy, so search doesn’t have to wait on them. Each API’s owners can change the rules, start charging, or take it down. If you plan to build on one, read their site.",
     source: true,
@@ -64,9 +68,10 @@ export default function FaqPage() {
             <p>
               {item.source ? (
                 <>
-                  We take it from the <a href="https://publicapis.lol">public APIs directory</a> and keep our own copy, so
-                  search doesn’t have to wait on them. Each API’s owners can change the rules, start charging, or take it
-                  down. If you plan to build on one, read their site.
+                  We keep our own copy of the <a href="https://publicapis.lol">public APIs directory</a>, plus paid
+                  listings from a <a href="https://github.com/Bigibyte/apis-collection">public catalog</a>, so search
+                  doesn’t have to wait on them. Each API’s owners can change the price or take it down. If you plan to
+                  build on one, read their site.
                 </>
               ) : (
                 item.a

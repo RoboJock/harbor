@@ -24,6 +24,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         )}
         <nav className="nav">
+          <Link href="/tutorial" aria-current={pathname === "/tutorial" ? "page" : undefined}>
+            Tutorial
+          </Link>
           <Link href="/faq" aria-current={pathname === "/faq" ? "page" : undefined}>
             FAQ
           </Link>
@@ -55,7 +58,8 @@ export function Shell({ children }: { children: ReactNode }) {
       <main>{children}</main>
       <footer className="colophon">
         <p>
-          Listings come from the <a href="https://publicapis.lol">public APIs directory</a>.
+          Listings come from the <a href="https://publicapis.lol">public APIs directory</a> and a{" "}
+          <a href="https://github.com/Bigibyte/apis-collection">public catalog of paid APIs</a>.
         </p>
       </footer>
       <AuthDialog />

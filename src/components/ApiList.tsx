@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { authLabel, byCategory, corsLabel, initial } from "../lib/filter";
+import { authLabel, byCategory, corsLabel, initial, priceLabel } from "../lib/filter";
 import { safeUrl } from "../lib/catalog";
 import type { ApiEntry } from "../lib/types";
 import { useAuth } from "./AuthProvider";
@@ -59,6 +59,7 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
                   <p className="api-name">{entry.name}</p>
                   {entry.description ? <p className="api-desc">{entry.description}</p> : null}
                   <p className="meta">
+                    <span>{priceLabel(entry.pricing)}</span>
                     <span>{authLabel(entry.auth)}</span>
                     <span>{entry.https ? "HTTPS" : "HTTP only"}</span>
                     <span>{corsLabel(entry.cors)}</span>

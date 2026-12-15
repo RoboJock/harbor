@@ -22,6 +22,7 @@ export function readCatalog(data: unknown): Catalog | null {
       cors: item.cors === "yes" || item.cors === "no" ? item.cors : "unknown",
       categoryName: item.categoryName,
       categorySlug: item.categorySlug,
+      pricing: item.pricing === "paid" || item.pricing === "freemium" ? item.pricing : "free",
     });
   }
 

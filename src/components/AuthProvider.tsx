@@ -56,6 +56,7 @@ function favoriteFromDoc(id: string, data: Record<string, unknown>): ApiEntry | 
     cors: typeof data.cors === "string" ? data.cors : "unknown",
     categoryName: typeof data.categoryName === "string" ? data.categoryName : "Saved",
     categorySlug: typeof data.categorySlug === "string" ? data.categorySlug : "saved",
+    pricing: data.pricing === "paid" || data.pricing === "freemium" ? data.pricing : "free",
   };
 }
 
@@ -145,6 +146,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             cors: entry.cors.slice(0, 20),
             categoryName: entry.categoryName.slice(0, 80),
             categorySlug: entry.categorySlug.slice(0, 80),
+            pricing: entry.pricing,
             createdAt: serverTimestamp(),
           });
           setNotice("");
