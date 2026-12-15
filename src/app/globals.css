@@ -256,6 +256,15 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
 .cat-price {
   justify-content: center;
   margin: 0 0 28px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.cat-section.is-shown .cat-price {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 @supports (animation-timeline: view()) {

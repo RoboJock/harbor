@@ -17,6 +17,7 @@ export function Directory() {
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [error, setError] = useState("");
   const [categoriesHeld, setCategoriesHeld] = useState(false);
+  const [categoriesVisible, setCategoriesVisible] = useState(false);
   const gridRef = useRef<HTMLUListElement>(null);
   const categorySectionRef = useRef<HTMLElement>(null);
   const openCategories = useRef(false);
@@ -120,9 +121,13 @@ export function Directory() {
           if (!entry.isIntersecting) continue;
           if (entry.target === last) {
             setCategoriesHeld(true);
+            setCategoriesVisible(true);
             return;
           }
-          if (entry.intersectionRatio >= 0.45) entry.target.classList.add("is-in");
+          if (entry.intersectionRatio >= 0.45) {
+            entry.target.classList.add("is-in");
+            setCategoriesVisible(true);
+          }
         }
       },
       { threshold: [0, 0.45] },
@@ -165,6 +170,7 @@ export function Directory() {
   function showAllCategories() {
     openCategories.current = true;
     setCategoriesHeld(true);
+    setCategoriesVisible(true);
     goHome();
   }
 
@@ -269,7 +275,11 @@ export function Directory() {
     </div>
 
     {catalog && browsing ? (
-      <section ref={categorySectionRef} className={categoriesHeld ? "cat-section is-held" : "cat-section"} aria-label="Categories">
+      <section
+        ref={categorySectionRef}
+        className={categoriesHeld ? "cat-section is-held is-shown" : categoriesVisible ? "cat-section is-shown" : "cat-section"}
+        aria-label="Categories"
+      >
         <div className="filters cat-price">
           <button type="button" className="chip" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
             Free
