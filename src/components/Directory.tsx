@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { readCatalog } from "../lib/catalog";
+import { categoryBlurb } from "../lib/categoryCopy";
 import { matches } from "../lib/filter";
 import type { Catalog } from "../lib/types";
 import { ApiList } from "./ApiList";
@@ -207,9 +208,17 @@ export function Directory() {
           <ul className="cat-grid" ref={gridRef}>
             {listed.map((item) => (
               <li key={item.slug}>
-                <button type="button" className="cat-button" onClick={() => update({ category: item.slug })}>
+                <button
+                  type="button"
+                  className="cat-button"
+                  aria-label={`${item.name}, ${item.count} ${item.count === 1 ? "API" : "APIs"}`}
+                  onClick={() => update({ category: item.slug })}
+                >
                   <CategoryIcon slug={item.slug} />
-                  <span>{item.name}</span>
+                  <span className="cat-copy">
+                    <span>{item.name}</span>
+                    <span className="cat-count">{item.count}</span>
+                  </span>
                 </button>
               </li>
             ))}
@@ -217,6 +226,8 @@ export function Directory() {
         )}
       </section>
     ) : null}
+
+    {catalog && category ? <p className="cat-blurb">{categoryBlurb(category)}</p> : null}
 
     {catalog && !browsing && results.length === 0 ? (
       <p className="status">
