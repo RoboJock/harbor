@@ -12,12 +12,12 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { firebaseAuth, firebaseConfigured, firebaseDb } from "../lib/firebase";
 import type { ApiEntry } from "../lib/types";
 
-type HarborUser = { uid: string; email: string };
+type AtlysUser = { uid: string; email: string };
 
 type AuthValue = {
   ready: boolean;
   configured: boolean;
-  user: HarborUser | null;
+  user: AtlysUser | null;
   authOpen: boolean;
   setAuthOpen: (open: boolean) => void;
   notice: string;
@@ -67,7 +67,7 @@ function favoriteFromDoc(id: string, data: Record<string, unknown>): ApiEntry | 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const configured = firebaseConfigured();
   const [ready, setReady] = useState(!configured);
-  const [user, setUser] = useState<HarborUser | null>(null);
+  const [user, setUser] = useState<AtlysUser | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [favorites, setFavorites] = useState<Map<string, ApiEntry>>(new Map());

@@ -1,4 +1,4 @@
-# Harbor
+# Atlys
 
 Search free public APIs by category. Create an account and save the ones you want to come back to.
 
@@ -14,7 +14,7 @@ npm run dev
 
 ## Firebase
 
-Harbor uses Firebase Auth for accounts and Firestore for saved APIs. Hosting is a static export in the `out` folder.
+Atlys uses Firebase Auth for accounts and Firestore for saved APIs. Hosting is a static export in the `out` folder.
 
 1. Create a new Firebase project. Do not reuse the design gallery project.
 2. Turn on Email/Password sign-in.

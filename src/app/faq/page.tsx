@@ -39,11 +39,11 @@ const questions = [
   },
   {
     q: "How do I use an API I find here?",
-    a: "Open the docs link on the listing. It may say Docs, Free docs, or Paid docs. That page is from the people who made it, and it shows the link to use and what you get back. If it needs a key or a sign-in, do that on their site first. Harbor only helps you find it.",
+    a: "Open the docs link on the listing. It may say Docs, Free docs, or Paid docs. That page is from the people who made it, and it shows the link to use and what you get back. If it needs a key or a sign-in, do that on their site first. Atlys only helps you find it.",
   },
   {
     q: "What happens when I favorite an API?",
-    a: "The star next to its name turns yellow, and it stays on your account so you can find it later. Harbor doesn’t run the API for you.",
+    a: "The star next to its name turns yellow, and it stays on your account so you can find it later. Atlys doesn’t run the API for you.",
   },
   {
     q: "How do I narrow the list?",
@@ -64,7 +64,7 @@ export default function FaqPage() {
   return (
     <section className="faq">
       <h1 className="page-title">FAQ</h1>
-      <p className="status">Short answers about APIs and the filters on Harbor.</p>
+      <p className="status">Short answers about APIs and the filters on Atlys.</p>
       <div className="faq-list">
         {questions.map((item) => (
           <article key={item.q}>

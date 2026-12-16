@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { pricingKey } from "./mark-freemium.mjs";
 
 const listUrl = "https://apislist.com/apis?price=freetier";
-const headers = { Accept: "text/html", "User-Agent": "HarborCatalogRefresh/0.1" };
+const headers = { Accept: "text/html", "User-Agent": "AtlysCatalogRefresh/0.1" };
 
 function decode(value) {
   return value

@@ -191,7 +191,7 @@ export function Directory() {
     <div className="stage-top">
       {browsing ? (
         <>
-          <h1 className="home-name">Harbor</h1>
+          <h1 className="home-name">Atlys</h1>
           <p className="home-tagline">Your one-stop shop for all publicly available APIs.</p>
         </>
       ) : null}

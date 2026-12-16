@@ -14,7 +14,7 @@ export function ThemeToggle() {
   function toggle() {
     const next: Theme = theme === "dark" ? "light" : "dark";
     document.documentElement.dataset.theme = next;
-    localStorage.setItem("harbor-theme", next);
+    localStorage.setItem("atlys-theme", next);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#141a22" : "#f6f1e7");
     setTheme(next);
   }

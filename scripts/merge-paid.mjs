@@ -60,7 +60,7 @@ function pickCategory(categories) {
 
 export async function mergePaidApis(items) {
   const response = await fetch(paidList, {
-    headers: { Accept: "application/json", "User-Agent": "HarborCatalogRefresh/0.1" },
+    headers: { Accept: "application/json", "User-Agent": "AtlysCatalogRefresh/0.1" },
   });
   if (!response.ok) throw new Error(`Paid API list failed with ${response.status}`);
   const data = await response.json();

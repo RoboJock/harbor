@@ -13,7 +13,7 @@ async function getPage(page) {
     const response = await fetch(url, {
       headers: {
         Accept: "application/json",
-        "User-Agent": "HarborCatalogRefresh/0.1",
+        "User-Agent": "AtlysCatalogRefresh/0.1",
       },
     });
     if (response.ok) return response.json();
@@ -85,7 +85,7 @@ function slugify(value) {
 
 async function mergeCommunityList(items) {
   const response = await fetch("https://raw.githubusercontent.com/marcelscruz/public-apis/main/db/resources.json", {
-    headers: { Accept: "application/json", "User-Agent": "HarborCatalogRefresh/0.1" },
+    headers: { Accept: "application/json", "User-Agent": "AtlysCatalogRefresh/0.1" },
   });
   if (!response.ok) throw new Error(`Community list failed with ${response.status}`);
   const data = await response.json();

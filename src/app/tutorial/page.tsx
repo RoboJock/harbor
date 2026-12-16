@@ -20,7 +20,7 @@ function Video({ id, title }: { id: string; title: string }) {
 const steps = [
   {
     title: "The basic move",
-    body: "An API call is a question sent to a web address. The service answers with data, usually a chunk of text called JSON. On Harbor, open a listing and click Docs. That page is the real instruction sheet: the address to call, what you can ask for, and what comes back.",
+    body: "An API call is a question sent to a web address. The service answers with data, usually a chunk of text called JSON. On Atlys, open a listing and click Docs. That page is the real instruction sheet: the address to call, what you can ask for, and what comes back.",
   },
   {
     title: "The kinds you’ll run into",
@@ -98,7 +98,7 @@ const data = await response.json();`}</code>
           <h2>Ask an AI to do it</h2>
           <p>You can hand the work to an agent. Give it the facts it would otherwise guess.</p>
           <ol>
-            <li>Paste the Docs link from the Harbor listing.</li>
+            <li>Paste the Docs link from the Atlys listing.</li>
             <li>Say what you want. “Show today’s weather for a city the user types.”</li>
             <li>Say where the code lives: a website, a server, a script, or a phone app.</li>
             <li>Say whether the listing is No key, API key, or OAuth.</li>

@@ -19,7 +19,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header className="top">
         {homeIdle ? null : (
           <Link href="/" className="corner-mark">
-            Harbor
+            Atlys
           </Link>
         )}
         <nav className="nav">

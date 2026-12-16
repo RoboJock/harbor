@@ -23,7 +23,7 @@ export async function freeTierNames() {
   for (let page = 1; page <= 30; page += 1) {
     const url = page === 1 ? listUrl : `${listUrl}&page=${page}`;
     const response = await fetch(url, {
-      headers: { Accept: "text/html", "User-Agent": "HarborCatalogRefresh/0.1" },
+      headers: { Accept: "text/html", "User-Agent": "AtlysCatalogRefresh/0.1" },
     });
     if (!response.ok) throw new Error(`Free tier list failed on page ${page} with ${response.status}`);
     const html = await response.text();
