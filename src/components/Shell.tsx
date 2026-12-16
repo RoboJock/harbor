@@ -23,6 +23,9 @@ export function Shell({ children }: { children: ReactNode }) {
           </Link>
         )}
         <nav className="nav">
+          <Link href="/?all=yes" aria-current={pathname === "/" && params.get("all") === "yes" && !(params.get("q") ?? "").trim() && !params.get("category") && !params.get("api") ? "page" : undefined}>
+            All APIs
+          </Link>
           <Link href="/tutorial" aria-current={pathname === "/tutorial" ? "page" : undefined}>
             Tutorial
           </Link>

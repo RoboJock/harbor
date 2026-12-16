@@ -144,8 +144,6 @@ export function Directory() {
     buttons.forEach((button) => observer.observe(button));
     return () => observer.disconnect();
   }, [browsing, catalog, categoriesHeld, listed.length]);
-  const searched = q.trim().length > 0;
-  const listing = searched || all;
   const filtersOn = auth !== "any" || httpsOnly || cors !== "any" || price !== "any";
   const activeName = categories.find((item) => item.slug === category)?.name ?? "this category";
   const updated = catalog?.updated
@@ -179,15 +177,12 @@ export function Directory() {
   function writeQuery(value: string) {
     writtenQuery.current = value;
     setQ(value);
-    if (!value.trim()) update({ q: null, api: null, category: null, all: "yes" });
+    if (!value.trim()) update({ q: null, api: null, all: "yes" });
     else update({ q: value, api: null, all: null });
   }
 
-  function showAllApis() {
-    writtenQuery.current = "";
-    setQ("");
-    update({ q: null, category: null, api: null, all: "yes" });
-    window.scrollTo(0, 0);
+  function clearFilters() {
+    update({ auth: null, https: null, cors: null, price: null, category: null, api: null, all: q.trim() ? null : "yes" });
   }
 
   return (
@@ -200,6 +195,7 @@ export function Directory() {
           <p className="home-tagline">Your one-stop shop for all publicly available APIs.</p>
         </>
       ) : null}
+      <div className="search-row">
       <form className="search-form" role="search" onSubmit={(event) => event.preventDefault()}>
         <label className="search-label" htmlFor="api-search">
           Search
@@ -224,29 +220,32 @@ export function Directory() {
           ) : null}
         </div>
       </form>
+      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M16 3.5 28.5 10 16 16.5 3.5 10 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M3.5 10 16 16.5 16 29 3.5 22.5 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <path d="M28.5 10 16 16.5 16 29 28.5 22.5 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+          <circle cx="16" cy="10" r="1.35" fill="currentColor" />
+          <circle cx="8.2" cy="15.2" r="1.15" fill="currentColor" />
+          <circle cx="11.4" cy="21.6" r="1.15" fill="currentColor" />
+          <circle cx="20.6" cy="13.4" r="1.15" fill="currentColor" />
+          <circle cx="22.2" cy="18.2" r="1.15" fill="currentColor" />
+          <circle cx="23.8" cy="23" r="1.15" fill="currentColor" />
+        </svg>
+      </button>
+      </div>
+      {browsing ? null : (
       <div className="filters">
-        <button type="button" className="chip" onClick={pickRandom} disabled={!catalog}>
-          Random
-        </button>
-        {browsing ? (
-          <button type="button" className="chip" onClick={showAllApis} disabled={!catalog}>
-            All APIs
-          </button>
-        ) : null}
-        {listing || category ? (
-          <FilterMenu
-            label="Price"
-            value={price === "any" ? "" : price}
-            onChange={(value) => pickPrice(value || null)}
-            options={[
-              { value: "free", label: "Free" },
-              { value: "freeplus", label: "Free+" },
-              { value: "paid", label: "Paid" },
-            ]}
-          />
-        ) : null}
-        {listing ? (
-          <>
+            <FilterMenu
+              label="Price"
+              value={price === "any" ? "" : price}
+              onChange={(value) => pickPrice(value || null)}
+              options={[
+                { value: "free", label: "Free" },
+                { value: "freeplus", label: "Free+" },
+                { value: "paid", label: "Paid" },
+              ]}
+            />
             <FilterMenu
               label="Sign-in"
               value={auth === "any" ? "" : auth}
@@ -272,35 +271,30 @@ export function Directory() {
                 { value: "both", label: "HTTPS and CORS open" },
               ]}
             />
-            {filtersOn ? (
-              <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null, price: null })}>
-                Clear
-              </button>
-            ) : null}
-          </>
-        ) : category && price !== "any" ? (
-          <button type="button" className="linkish" onClick={() => pickPrice(null)}>
-            Clear
-          </button>
-        ) : null}
-        {!browsing ? (
-          <FilterMenu
-            label="All categories"
-            wide
-            value={category}
-            onChange={(value) => {
-              if (!value) update({ category: null, api: null, all: q.trim() ? null : "yes" });
-              else update({ category: value, api: null, all: null });
-            }}
-            options={[{ value: "", label: "All categories" }, ...categories.map((item) => ({ value: item.slug, label: item.name }))]}
-          />
-        ) : null}
-        {category ? (
-          <Link href={`/examples/${category}`} className="chip">
-            Examples
-          </Link>
-        ) : null}
+            <FilterMenu
+              label="All categories"
+              wide
+              value={category}
+              onChange={(value) => {
+                if (!value) update({ category: null, api: null, all: q.trim() ? null : "yes" });
+                else update({ category: value, api: null, all: null });
+              }}
+              options={[{ value: "", label: "All categories" }, ...categories.map((item) => ({ value: item.slug, label: item.name }))]}
+            />
+            <button type="button" className="chip clear-filters" onClick={clearFilters} disabled={!filtersOn && !category}>
+              Clear filters
+            </button>
+            {category ? (
+              <Link href={`/examples/${category}`} className="chip">
+                Examples
+              </Link>
+            ) : (
+              <span className="chip chip-spacer" aria-hidden="true">
+                Examples
+              </span>
+            )}
       </div>
+      )}
     </div>
 
     {error ? <p className="status">{error}</p> : null}
@@ -375,12 +369,18 @@ export function Directory() {
       </section>
     ) : null}
 
-    {catalog && category ? <p className="cat-blurb">{categoryBlurb(category)}</p> : null}
-
     {catalog && !browsing && results.length === 0 ? (
-      <p className="status">
-        {category ? `Nothing in ${activeName} matches.` : "Nothing matches. Try another word, or clear the filters."}
-      </p>
+      <>
+        {category ? (
+          <div className="group-head">
+            <h2 className="group-title">{activeName}</h2>
+            <p className="cat-blurb">{categoryBlurb(category)}</p>
+          </div>
+        ) : null}
+        <p className="status">
+          {category ? `Nothing in ${activeName} matches.` : "Nothing matches. Try another word, or clear the filters."}
+        </p>
+      </>
     ) : null}
 
     {catalog && !browsing && results.length > 0 ? (
@@ -391,7 +391,16 @@ export function Directory() {
           {q.trim() ? ` matching “${q.trim()}”` : ""}
           {updated ? ` · list updated ${updated}` : ""}
         </p>
-        <ApiList items={results} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}|${price}|${api}`} />
+        {category ? (
+          <div className="group-head">
+            <h2 className="group-title">
+              {activeName}
+              <span>{results.length.toLocaleString()}</span>
+            </h2>
+            <p className="cat-blurb">{categoryBlurb(category)}</p>
+          </div>
+        ) : null}
+        <ApiList items={results} hideHeadings={Boolean(category)} resetKey={`${q}|${category}|${auth}|${httpsOnly}|${cors}|${price}|${api}`} />
       </>
     ) : null}
     </div>

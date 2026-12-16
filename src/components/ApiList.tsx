@@ -6,7 +6,7 @@ import { safeUrl } from "../lib/catalog";
 import type { ApiEntry } from "../lib/types";
 import { useAuth } from "./AuthProvider";
 
-export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]; resetKey: string; heading?: "h2" | "h3" }) {
+export function ApiList({ items, resetKey, heading = "h2", hideHeadings = false }: { items: ApiEntry[]; resetKey: string; heading?: "h2" | "h3"; hideHeadings?: boolean }) {
   const { favorites, toggleFavorite } = useAuth();
   const [limit, setLimit] = useState(40);
   const [pendingId, setPendingId] = useState<string | null>(null);
@@ -47,7 +47,7 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
         const docs = entry.pricing === "freemium" ? "" : safeUrl(entry.url);
         return (
           <div key={entry.id}>
-            {showHeading ? (
+            {showHeading && !hideHeadings ? (
               <Heading className="group-title">
                 {entry.categoryName}
                 <span>{(counts.get(entry.categoryName) ?? 0).toLocaleString()}</span>
