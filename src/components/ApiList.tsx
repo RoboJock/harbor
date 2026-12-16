@@ -74,19 +74,25 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
                     <span>{entry.https ? "HTTPS" : "HTTP only"}</span>
                     <span>{corsLabel(entry.cors)}</span>
                     {freeDocs ? (
-                      <a href={freeDocs} target="_blank" rel="noreferrer">
-                        Free docs
-                      </a>
+                      <span>
+                        <a href={freeDocs} target="_blank" rel="noreferrer">
+                          Free docs
+                        </a>
+                      </span>
                     ) : null}
                     {paidDocsLink ? (
-                      <a href={paidDocsLink} target="_blank" rel="noreferrer">
-                        Paid docs
-                      </a>
+                      <span>
+                        <a href={paidDocsLink} target="_blank" rel="noreferrer">
+                          Paid docs
+                        </a>
+                      </span>
                     ) : null}
                     {docs ? (
-                      <a href={docs} target="_blank" rel="noreferrer">
-                        Docs
-                      </a>
+                      <span>
+                        <a href={docs} target="_blank" rel="noreferrer">
+                          Docs
+                        </a>
+                      </span>
                     ) : null}
                   </p>
                 </div>

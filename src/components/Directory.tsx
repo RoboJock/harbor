@@ -286,12 +286,13 @@ export function Directory() {
         {!browsing ? (
           <FilterMenu
             label="All categories"
+            wide
             value={category}
             onChange={(value) => {
-              if (!value) return;
-              update({ category: value, api: null });
+              if (!value) update({ category: null, api: null, all: q.trim() ? null : "yes" });
+              else update({ category: value, api: null, all: null });
             }}
-            options={categories.map((item) => ({ value: item.slug, label: item.name }))}
+            options={[{ value: "", label: "All categories" }, ...categories.map((item) => ({ value: item.slug, label: item.name }))]}
           />
         ) : null}
         {category ? (
@@ -402,11 +403,13 @@ function FilterMenu({
   value,
   onChange,
   options,
+  wide = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   options: { value: string; label: string }[];
+  wide?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -429,7 +432,7 @@ function FilterMenu({
   }, [open]);
 
   return (
-    <div className={value ? "filter-menu is-set" : "filter-menu"} ref={rootRef}>
+    <div className={["filter-menu", value ? "is-set" : "", wide ? "is-wide" : ""].filter(Boolean).join(" ")} ref={rootRef}>
       <button
         type="button"
         className="filter-trigger"
@@ -444,23 +447,25 @@ function FilterMenu({
         </svg>
       </button>
       {open ? (
-        <ul className="filter-list" role="listbox" aria-label={label}>
-          {options.map((option) => (
-            <li key={option.value}>
-              <button
-                type="button"
-                role="option"
-                aria-selected={option.value === value}
-                onClick={() => {
-                  onChange(option.value);
-                  setOpen(false);
-                }}
-              >
-                {option.label}
-              </button>
-            </li>
-          ))}
-        </ul>
+        <div className="filter-pop">
+          <ul className="filter-list" role="listbox" aria-label={label}>
+            {options.map((option) => (
+              <li key={option.value || label}>
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={option.value === value}
+                  onClick={() => {
+                    onChange(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );

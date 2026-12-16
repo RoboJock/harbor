@@ -520,20 +520,24 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
   color: var(--sea);
 }
 
-.filter-list {
+.filter-pop {
   position: absolute;
   z-index: 30;
   top: calc(100% + 6px);
   left: 0;
   right: 0;
-  margin: 0;
-  padding: 4px;
-  list-style: none;
+  padding: 4px 4px 12px;
   background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: 14px;
   box-shadow: var(--shadow);
-  max-height: 240px;
+}
+
+.filter-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 220px;
   overflow: auto;
 }
 
@@ -552,6 +556,29 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
 .filter-list button[aria-selected="true"] {
   background: var(--sea-soft);
   color: var(--sea);
+}
+
+.filter-menu.is-wide .filter-pop {
+  left: 50%;
+  right: auto;
+  width: max-content;
+  min-width: 100%;
+  transform: translateX(-50%);
+}
+
+.filter-menu.is-wide .filter-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.filter-menu.is-wide .filter-list li {
+  display: flex;
+}
+
+.filter-menu.is-wide .filter-list button {
+  flex: 1;
+  white-space: nowrap;
+  text-align: center;
 }
 
 select {
