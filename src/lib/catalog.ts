@@ -23,6 +23,10 @@ export function readCatalog(data: unknown): Catalog | null {
       categoryName: item.categoryName,
       categorySlug: item.categorySlug,
       pricing: item.pricing === "paid" || item.pricing === "freemium" ? item.pricing : "free",
+      freeOffer: typeof item.freeOffer === "string" ? item.freeOffer.slice(0, 400) : "",
+      paidOffer: typeof item.paidOffer === "string" ? item.paidOffer.slice(0, 400) : "",
+      freeDocs: typeof item.freeDocs === "string" ? item.freeDocs : "",
+      paidDocs: typeof item.paidDocs === "string" ? item.paidDocs : "",
     });
   }
 

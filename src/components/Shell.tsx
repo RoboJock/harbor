@@ -12,13 +12,12 @@ export function Shell({ children }: { children: ReactNode }) {
   const params = useSearchParams();
   const { user, ready, notice, setAuthOpen, signOut } = useAuth();
   const onSaved = pathname === "/saved";
-  const onHome = pathname === "/";
-  const homeIdle = pathname === "/" && !(params.get("q") ?? "").trim() && !params.get("category") && !params.get("api");
+  const homeIdle = pathname === "/" && !(params.get("q") ?? "").trim() && !params.get("category") && !params.get("api") && params.get("all") !== "yes";
 
   return (
     <div className={homeIdle ? "page home-page" : "page"}>
       <header className="top">
-        {onHome ? null : (
+        {homeIdle ? null : (
           <Link href="/" className="corner-mark">
             Harbor
           </Link>

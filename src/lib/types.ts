@@ -10,6 +10,10 @@ export type ApiEntry = {
   categoryName: string;
   categorySlug: string;
   pricing: "free" | "paid" | "freemium";
+  freeOffer: string;
+  paidOffer: string;
+  freeDocs: string;
+  paidDocs: string;
 };
 
 export type Catalog = {

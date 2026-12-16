@@ -19,8 +19,6 @@ export function Directory() {
   const [categoriesHeld, setCategoriesHeld] = useState(false);
   const [categoriesVisible, setCategoriesVisible] = useState(false);
   const gridRef = useRef<HTMLUListElement>(null);
-  const categorySectionRef = useRef<HTMLElement>(null);
-  const openCategories = useRef(false);
 
   const qParam = params.get("q") ?? "";
   const [q, setQ] = useState(qParam);
@@ -31,6 +29,7 @@ export function Directory() {
   const cors = params.get("cors") ?? "any";
   const price = params.get("price") ?? "any";
   const api = params.get("api") ?? "";
+  const all = params.get("all") === "yes";
   const filters = { q, category, auth, httpsOnly, cors, price };
 
   useEffect(() => {
@@ -43,6 +42,18 @@ export function Directory() {
   useEffect(() => {
     if (category) window.scrollTo(0, 0);
   }, [category]);
+
+  useEffect(() => {
+    const idle =
+      pathname === "/" &&
+      !(params.get("q") ?? "").trim() &&
+      !params.get("category") &&
+      !params.get("api") &&
+      params.get("all") !== "yes";
+    if (idle && params.get("price")) update({ price: null });
+    // Only on a fresh page load, so a refresh clears homepage category filters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     let cancel = false;
@@ -78,13 +89,20 @@ export function Directory() {
   const categories = useMemo(() => {
     if (!catalog) return [];
     const names = new Map<string, string>();
-    const counts = new Map<string, number>();
+    const counts = new Map<string, { count: number; free: number; freeplus: number; paid: number }>();
+    const priceBlind = { ...filters, price: "any" };
     for (const item of catalog.items) {
       names.set(item.categorySlug, item.categoryName);
-      if (matches(item, filters, true)) counts.set(item.categorySlug, (counts.get(item.categorySlug) ?? 0) + 1);
+      if (!matches(item, priceBlind, true)) continue;
+      const row = counts.get(item.categorySlug) ?? { count: 0, free: 0, freeplus: 0, paid: 0 };
+      if (item.pricing === "paid") row.paid += 1;
+      else if (item.pricing === "freemium") row.freeplus += 1;
+      else row.free += 1;
+      if (matches(item, filters, true)) row.count += 1;
+      counts.set(item.categorySlug, row);
     }
     return [...names.entries()]
-      .map(([slug, name]) => ({ slug, name, count: counts.get(slug) ?? 0 }))
+      .map(([slug, name]) => ({ slug, name, ...(counts.get(slug) ?? { count: 0, free: 0, freeplus: 0, paid: 0 }) }))
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [catalog, q, category, auth, httpsOnly, cors, price]);
 
@@ -94,18 +112,8 @@ export function Directory() {
   }, [catalog, q, category, auth, httpsOnly, cors, price, api]);
 
   const listed = categories.filter((item) => item.count > 0 || item.slug === category);
-  const browsing = !q.trim() && !category && !api;
-
-  useEffect(() => {
-    if (!browsing || !openCategories.current) return;
-    const section = categorySectionRef.current;
-    if (!section) return;
-    openCategories.current = false;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    requestAnimationFrame(() => {
-      section.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-    });
-  }, [browsing, catalog]);
+  const categoryTotal = listed.reduce((sum, item) => sum + item.count, 0);
+  const browsing = !q.trim() && !category && !api && !all;
 
   useEffect(() => {
     if (!browsing || !catalog || categoriesHeld) return;
@@ -137,6 +145,7 @@ export function Directory() {
     return () => observer.disconnect();
   }, [browsing, catalog, categoriesHeld, listed.length]);
   const searched = q.trim().length > 0;
+  const listing = searched || all;
   const filtersOn = auth !== "any" || httpsOnly || cors !== "any" || price !== "any";
   const activeName = categories.find((item) => item.slug === category)?.name ?? "this category";
   const updated = catalog?.updated
@@ -150,7 +159,7 @@ export function Directory() {
     const choice = pool[Math.floor(Math.random() * pool.length)];
     writtenQuery.current = "";
     setQ("");
-    update({ q: null, category: null, api: choice.slug });
+    update({ q: null, category: null, api: choice.slug, all: null });
   }
 
   function pickAuth(next: string | null) {
@@ -160,33 +169,37 @@ export function Directory() {
   function goHome() {
     writtenQuery.current = "";
     setQ("");
-    update({ q: null, category: null, api: null, auth: null, https: null, cors: null, price: null });
+    update({ q: null, category: null, api: null, auth: null, https: null, cors: null, price: null, all: null });
   }
 
   function pickPrice(next: string | null) {
     update({ price: next });
   }
 
-  function showAllCategories() {
-    openCategories.current = true;
-    setCategoriesHeld(true);
-    setCategoriesVisible(true);
-    goHome();
+  function writeQuery(value: string) {
+    writtenQuery.current = value;
+    setQ(value);
+    if (!value.trim()) update({ q: null, api: null, category: null, all: "yes" });
+    else update({ q: value, api: null, all: null });
+  }
+
+  function showAllApis() {
+    writtenQuery.current = "";
+    setQ("");
+    update({ q: null, category: null, api: null, all: "yes" });
+    window.scrollTo(0, 0);
   }
 
   return (
   <div className={browsing ? "stage home" : "stage desk"}>
     <div className={browsing ? "home-fold" : undefined}>
     <div className="stage-top">
-      <h1 className={browsing ? "home-name" : "results-mark"}>
-        {browsing ? (
-          "Harbor"
-        ) : (
-          <Link href="/" onClick={(event) => { event.preventDefault(); goHome(); }}>
-            Harbor
-          </Link>
-        )}
-      </h1>
+      {browsing ? (
+        <>
+          <h1 className="home-name">Harbor</h1>
+          <p className="home-tagline">Your one-stop shop for all publicly available APIs.</p>
+        </>
+      ) : null}
       <form className="search-form" role="search" onSubmit={(event) => event.preventDefault()}>
         <label className="search-label" htmlFor="api-search">
           Search
@@ -195,76 +208,96 @@ export function Directory() {
           <SearchIcon />
           <input
             id="api-search"
-            className="search-pill"
+            className={q ? "search-pill has-clear" : "search-pill"}
             value={q}
             placeholder="Search for your desired API"
             spellCheck={false}
             autoFocus={browsing}
-            onChange={(event) => {
-              const value = event.target.value;
-              writtenQuery.current = value;
-              setQ(value);
-              if (!value.trim()) update({ q: null, api: null, auth: null, https: null, cors: null });
-              else update({ q: value, api: null });
-            }}
+            onChange={(event) => writeQuery(event.target.value)}
           />
+          {q ? (
+            <button type="button" className="search-clear" aria-label="Clear search" onClick={() => writeQuery("")}>
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+            </button>
+          ) : null}
         </div>
       </form>
       <div className="filters">
         <button type="button" className="chip" onClick={pickRandom} disabled={!catalog}>
           Random
         </button>
-        {category ? (
-          <Link href={`/examples/${category}`} className="chip">
-            Examples
-          </Link>
+        {browsing ? (
+          <button type="button" className="chip" onClick={showAllApis} disabled={!catalog}>
+            All APIs
+          </button>
         ) : null}
-        {searched || category ? (
-          <>
-            <button type="button" className="chip" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
-              Free
-            </button>
-            <button type="button" className="chip" aria-pressed={price === "freeplus"} onClick={() => pickPrice(price === "freeplus" ? null : "freeplus")}>
-              Free+
-            </button>
-            <button type="button" className="chip" aria-pressed={price === "paid"} onClick={() => pickPrice(price === "paid" ? null : "paid")}>
-              Paid
-            </button>
-            {category && !searched && price !== "any" ? (
-              <button type="button" className="linkish" onClick={() => pickPrice(null)}>
-                Clear
-              </button>
-            ) : null}
-          </>
+        {listing || category ? (
+          <FilterMenu
+            label="Price"
+            value={price === "any" ? "" : price}
+            onChange={(value) => pickPrice(value || null)}
+            options={[
+              { value: "free", label: "Free" },
+              { value: "freeplus", label: "Free+" },
+              { value: "paid", label: "Paid" },
+            ]}
+          />
         ) : null}
-        {searched ? (
+        {listing ? (
           <>
-            <button type="button" className="chip" aria-pressed={auth === "none"} onClick={() => pickAuth(auth === "none" ? null : "none")}>
-              No key
-            </button>
-            <button type="button" className="chip" aria-pressed={auth === "apiKey"} onClick={() => pickAuth(auth === "apiKey" ? null : "apiKey")}>
-              API key
-            </button>
-            <button type="button" className="chip" aria-pressed={auth === "OAuth"} onClick={() => pickAuth(auth === "OAuth" ? null : "OAuth")}>
-              OAuth
-            </button>
-            <button type="button" className="chip" aria-pressed={httpsOnly} onClick={() => update({ https: httpsOnly ? null : "yes" })}>
-              HTTPS
-            </button>
-            <button type="button" className="chip" aria-pressed={cors === "yes"} onClick={() => update({ cors: cors === "yes" ? null : "yes" })}>
-              CORS open
-            </button>
+            <FilterMenu
+              label="Sign-in"
+              value={auth === "any" ? "" : auth}
+              onChange={(value) => pickAuth(value || null)}
+              options={[
+                { value: "none", label: "No key" },
+                { value: "apiKey", label: "API key" },
+                { value: "OAuth", label: "OAuth" },
+              ]}
+            />
+            <FilterMenu
+              label="Connection"
+              value={httpsOnly && cors === "yes" ? "both" : httpsOnly ? "https" : cors === "yes" ? "cors" : ""}
+              onChange={(value) =>
+                update({
+                  https: value === "https" || value === "both" ? "yes" : null,
+                  cors: value === "cors" || value === "both" ? "yes" : null,
+                })
+              }
+              options={[
+                { value: "https", label: "HTTPS" },
+                { value: "cors", label: "CORS open" },
+                { value: "both", label: "HTTPS and CORS open" },
+              ]}
+            />
             {filtersOn ? (
               <button type="button" className="linkish" onClick={() => update({ auth: null, https: null, cors: null, price: null })}>
                 Clear
               </button>
             ) : null}
           </>
+        ) : category && price !== "any" ? (
+          <button type="button" className="linkish" onClick={() => pickPrice(null)}>
+            Clear
+          </button>
         ) : null}
         {!browsing ? (
-          <button type="button" className="linkish" onClick={showAllCategories}>
-            All categories
-          </button>
+          <FilterMenu
+            label="All categories"
+            value={category}
+            onChange={(value) => {
+              if (!value) return;
+              update({ category: value, api: null });
+            }}
+            options={categories.map((item) => ({ value: item.slug, label: item.name }))}
+          />
+        ) : null}
+        {category ? (
+          <Link href={`/examples/${category}`} className="chip">
+            Examples
+          </Link>
         ) : null}
       </div>
     </div>
@@ -276,18 +309,17 @@ export function Directory() {
 
     {catalog && browsing ? (
       <section
-        ref={categorySectionRef}
         className={categoriesHeld ? "cat-section is-held is-shown" : categoriesVisible ? "cat-section is-shown" : "cat-section"}
         aria-label="Categories"
       >
         <div className="filters cat-price">
-          <button type="button" className="chip" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
+          <button type="button" className="chip price-free" aria-pressed={price === "free"} onClick={() => pickPrice(price === "free" ? null : "free")}>
             Free
           </button>
-          <button type="button" className="chip" aria-pressed={price === "freeplus"} onClick={() => pickPrice(price === "freeplus" ? null : "freeplus")}>
+          <button type="button" className="chip price-freemium" aria-pressed={price === "freeplus"} onClick={() => pickPrice(price === "freeplus" ? null : "freeplus")}>
             Free+
           </button>
-          <button type="button" className="chip" aria-pressed={price === "paid"} onClick={() => pickPrice(price === "paid" ? null : "paid")}>
+          <button type="button" className="chip price-paid" aria-pressed={price === "paid"} onClick={() => pickPrice(price === "paid" ? null : "paid")}>
             Paid
           </button>
           {price !== "any" ? (
@@ -295,6 +327,9 @@ export function Directory() {
               Clear
             </button>
           ) : null}
+          <span className="cat-total">
+            {categoryTotal.toLocaleString()} {categoryTotal === 1 ? "API" : "APIs"}
+          </span>
         </div>
         {listed.length === 0 ? (
           <p className="status">No categories match these filters.</p>
@@ -305,13 +340,31 @@ export function Directory() {
                 <button
                   type="button"
                   className="cat-button"
-                  aria-label={`${item.name}, ${item.count} ${item.count === 1 ? "API" : "APIs"}`}
+                  aria-label={
+                    price === "any"
+                      ? `${item.name}, ${[
+                          item.free > 0 ? `${item.free} free` : "",
+                          item.freeplus > 0 ? `${item.freeplus} free plus` : "",
+                          item.paid > 0 ? `${item.paid} paid` : "",
+                        ]
+                          .filter(Boolean)
+                          .join(", ")}`
+                      : `${item.name}, ${item.count} ${item.count === 1 ? "API" : "APIs"}`
+                  }
                   onClick={() => update({ category: item.slug, api: null })}
                 >
                   <CategoryIcon slug={item.slug} />
                   <span className="cat-copy">
                     <span>{item.name}</span>
-                    <span className="cat-count">{item.count}</span>
+                    {price === "any" ? (
+                      <span className="cat-split">
+                        {item.free > 0 ? <span className="tone-free">{item.free.toLocaleString()}</span> : null}
+                        {item.freeplus > 0 ? <span className="tone-freemium">{item.freeplus.toLocaleString()}</span> : null}
+                        {item.paid > 0 ? <span className="tone-paid">{item.paid.toLocaleString()}</span> : null}
+                      </span>
+                    ) : (
+                      <span className={`cat-count tone-${price === "freeplus" ? "freemium" : price}`}>{item.count.toLocaleString()}</span>
+                    )}
                   </span>
                 </button>
               </li>
@@ -341,6 +394,33 @@ export function Directory() {
       </>
     ) : null}
     </div>
+  );
+}
+
+function FilterMenu({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <label className={value ? "filter-menu is-set" : "filter-menu"}>
+      <select aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+        <option value="" disabled hidden>
+          {label}
+        </option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

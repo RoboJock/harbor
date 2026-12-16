@@ -41,7 +41,10 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
         const showHeading = entry.categoryName !== lastCategory;
         lastCategory = entry.categoryName;
         const saved = favorites.has(entry.id);
-        const docs = safeUrl(entry.url);
+        const freeDocs = safeUrl(entry.freeDocs) || (entry.pricing === "freemium" ? safeUrl(entry.url) : "");
+        const paidDocs = safeUrl(entry.paidDocs);
+        const paidDocsLink = paidDocs && paidDocs !== freeDocs ? paidDocs : "";
+        const docs = entry.pricing === "freemium" ? "" : safeUrl(entry.url);
         return (
           <div key={entry.id}>
             {showHeading ? (
@@ -56,13 +59,30 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
                   {initial(entry.name)}
                 </span>
                 <div>
-                  <p className="api-name">{entry.name}</p>
+                  <p className="api-name">
+                    {entry.name} <span className={`price-tag price-${entry.pricing}`}>{priceLabel(entry.pricing)}</span>
+                  </p>
                   {entry.description ? <p className="api-desc">{entry.description}</p> : null}
+                  {entry.pricing === "freemium" && (entry.freeOffer || entry.paidOffer) ? (
+                    <div className="tiers">
+                      <TierLine label="Free" text={entry.freeOffer} />
+                      <TierLine label="Paid" text={entry.paidOffer} />
+                    </div>
+                  ) : null}
                   <p className="meta">
-                    <span>{priceLabel(entry.pricing)}</span>
                     <span>{authLabel(entry.auth)}</span>
                     <span>{entry.https ? "HTTPS" : "HTTP only"}</span>
                     <span>{corsLabel(entry.cors)}</span>
+                    {freeDocs ? (
+                      <a href={freeDocs} target="_blank" rel="noreferrer">
+                        Free docs
+                      </a>
+                    ) : null}
+                    {paidDocsLink ? (
+                      <a href={paidDocsLink} target="_blank" rel="noreferrer">
+                        Paid docs
+                      </a>
+                    ) : null}
                     {docs ? (
                       <a href={docs} target="_blank" rel="noreferrer">
                         Docs
@@ -90,5 +110,14 @@ export function ApiList({ items, resetKey, heading = "h2" }: { items: ApiEntry[]
         </button>
       ) : null}
     </div>
+  );
+}
+
+function TierLine({ label, text }: { label: string; text: string }) {
+  if (!text) return null;
+  return (
+    <p>
+      <strong>{label}.</strong> {text}
+    </p>
   );
 }

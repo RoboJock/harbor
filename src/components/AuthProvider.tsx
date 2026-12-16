@@ -57,6 +57,10 @@ function favoriteFromDoc(id: string, data: Record<string, unknown>): ApiEntry | 
     categoryName: typeof data.categoryName === "string" ? data.categoryName : "Saved",
     categorySlug: typeof data.categorySlug === "string" ? data.categorySlug : "saved",
     pricing: data.pricing === "paid" || data.pricing === "freemium" ? data.pricing : "free",
+    freeOffer: typeof data.freeOffer === "string" ? data.freeOffer : "",
+    paidOffer: typeof data.paidOffer === "string" ? data.paidOffer : "",
+    freeDocs: typeof data.freeDocs === "string" ? data.freeDocs : "",
+    paidDocs: typeof data.paidDocs === "string" ? data.paidDocs : "",
   };
 }
 
@@ -147,6 +151,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             categoryName: entry.categoryName.slice(0, 80),
             categorySlug: entry.categorySlug.slice(0, 80),
             pricing: entry.pricing,
+            freeOffer: entry.freeOffer.slice(0, 400),
+            paidOffer: entry.paidOffer.slice(0, 400),
+            freeDocs: entry.freeDocs.slice(0, 500),
+            paidDocs: entry.paidDocs.slice(0, 500),
             createdAt: serverTimestamp(),
           });
           setNotice("");
