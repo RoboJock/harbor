@@ -220,7 +220,7 @@ export function Directory() {
           ) : null}
         </div>
       </form>
-      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random">
+      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random" title="Picks a random API for you">
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M16 3.5 28.5 10 16 16.5 3.5 10 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M3.5 10 16 16.5 16 29 3.5 22.5 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
@@ -288,11 +288,7 @@ export function Directory() {
               <Link href={`/examples/${category}`} className="chip">
                 Examples
               </Link>
-            ) : (
-              <span className="chip chip-spacer" aria-hidden="true">
-                Examples
-              </span>
-            )}
+            ) : null}
       </div>
       )}
     </div>

@@ -31,7 +31,7 @@ const questions = [
   },
   {
     q: "What does HTTPS mean?",
-    a: "The conversation is locked while it travels, so someone on the same network can’t just read it. If a listing says HTTPS, that lock is available. The HTTPS filter hides the ones that don’t offer it.",
+    a: "The conversation is locked while it travels, so someone on the same network can’t just read it. If a listing says HTTPS, that lock is available. The Connection menu can hide the ones that don’t offer it.",
   },
   {
     q: "What does “CORS open” mean?",
@@ -39,15 +39,19 @@ const questions = [
   },
   {
     q: "How do I use an API I find here?",
-    a: "Open Docs on the listing. That page is from the people who made it, and it shows the link to use and what you get back. If it needs a key or a sign-in, do that on their site first. Harbor only helps you find it.",
+    a: "Open the docs link on the listing. It may say Docs, Free docs, or Paid docs. That page is from the people who made it, and it shows the link to use and what you get back. If it needs a key or a sign-in, do that on their site first. Harbor only helps you find it.",
   },
   {
     q: "What happens when I save an API?",
     a: "It stays on your account so you can find it later. That’s all. Harbor doesn’t run the API for you.",
   },
   {
+    q: "How do I narrow the list?",
+    a: "Search, or choose All APIs in the top bar. Then use Price, Sign-in, Connection, and All categories. Price is Free, Free+, or Paid. Sign-in is No key, API key, or OAuth. Connection is HTTPS, CORS open, or both. All categories limits the list to one topic. Clear filters removes those choices and leaves your search words alone. The die beside the search box picks one API at random.",
+  },
+  {
     q: "What do Free, Free+, and Paid mean?",
-    a: "Free means you can use it without buying a plan. Paid means the provider charges. Free+ means there is a free version and a paid version. Those buttons filter the category boxes, and they filter the list after you search or open a category.",
+    a: "Free means you can use it without buying a plan. Paid means the provider charges. Free+ means there is a free version and a paid version. On the homepage, the Free, Free+, and Paid buttons filter the category boxes. After you search, or open All APIs, the Price menu filters the list the same way.",
   },
   {
     q: "Where does the list come from?",

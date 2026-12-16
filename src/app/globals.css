@@ -663,10 +663,6 @@ select {
   border-color: #8a4540;
 }
 
-.chip-spacer {
-  visibility: hidden;
-}
-
 .category-select { margin: 0; }
 
 .intro { max-width: 46rem; padding-top: 18px; }
