@@ -220,7 +220,8 @@ export function Directory() {
           ) : null}
         </div>
       </form>
-      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random" title="Picks a random API for you">
+      <div className="random-wrap">
+      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random" aria-describedby="random-tip">
         <svg viewBox="0 0 32 32" aria-hidden="true">
           <path d="M16 3.5 28.5 10 16 16.5 3.5 10 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
           <path d="M3.5 10 16 16.5 16 29 3.5 22.5 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
@@ -233,6 +234,8 @@ export function Directory() {
           <circle cx="23.8" cy="23" r="1.15" fill="currentColor" />
         </svg>
       </button>
+      <span id="random-tip" className="tip" role="tooltip">Picks a random API for you</span>
+      </div>
       </div>
       {browsing ? null : (
       <div className="filters">

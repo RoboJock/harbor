@@ -29,7 +29,7 @@ export function Saved() {
     <section className="saved">
       <h1 className="page-title">Favorited</h1>
       {items.length === 0 ? (
-        <p className="status">Nothing favorited yet. When you find an API you like, hit Save.</p>
+        <p className="status">Nothing favorited yet. Tap the star next to an API when you want to keep it.</p>
       ) : (
         <ApiList items={items} resetKey="saved" heading="h3" />
       )}

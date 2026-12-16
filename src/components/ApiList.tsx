@@ -60,7 +60,26 @@ export function ApiList({ items, resetKey, heading = "h2", hideHeadings = false 
                 </span>
                 <div>
                   <p className="api-name">
-                    {entry.name} <span className={`price-tag price-${entry.pricing}`}>{priceLabel(entry.pricing)}</span>
+                    <button
+                      type="button"
+                      className={saved ? "star is-on" : "star"}
+                      aria-pressed={saved}
+                      aria-label={saved ? `Remove ${entry.name} from favorites` : `Favorite ${entry.name}`}
+                      disabled={pendingId === entry.id}
+                      onClick={() => void onSave(entry)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                          d="M12 2.8 14.9 8.7 21.4 9.6 16.7 14.2 17.8 20.6 12 17.6 6.2 20.6 7.3 14.2 2.6 9.6 9.1 8.7 Z"
+                          fill={saved ? "currentColor" : "none"}
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                    <span className="name-text">{entry.name}</span>
+                    <span className={`price-tag price-${entry.pricing}`}>{priceLabel(entry.pricing)}</span>
                   </p>
                   {entry.description ? <p className="api-desc">{entry.description}</p> : null}
                   {entry.pricing === "freemium" && (entry.freeOffer || entry.paidOffer) ? (
@@ -97,15 +116,6 @@ export function ApiList({ items, resetKey, heading = "h2", hideHeadings = false 
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                className="save"
-                aria-pressed={saved}
-                disabled={pendingId === entry.id}
-                onClick={() => void onSave(entry)}
-              >
-                {pendingId === entry.id ? "Saving…" : saved ? "Saved" : "Save"}
-              </button>
             </article>
           </div>
         );
