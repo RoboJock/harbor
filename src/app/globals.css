@@ -239,7 +239,7 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
   width: 100%;
 }
 
-.stage.desk .filter-menu select {
+.stage.desk .filter-trigger {
   max-width: 11.5rem;
 }
 
@@ -486,8 +486,15 @@ h1 { margin: 0; font-size: inherit; font-weight: inherit; }
   font-size: 14px;
 }
 
-.filter-menu select,
-select {
+.filter-menu {
+  position: relative;
+}
+
+.filter-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 11.5rem;
   background: var(--paper-2);
   border: 1px solid var(--line);
   border-radius: 999px;
@@ -496,9 +503,64 @@ select {
   cursor: pointer;
 }
 
-.filter-menu.is-set select {
+.filter-trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.filter-trigger svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.filter-menu.is-set .filter-trigger {
   border-color: var(--sea);
   color: var(--sea);
+}
+
+.filter-list {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  max-height: 240px;
+  overflow: auto;
+}
+
+.filter-list button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 6px 8px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.filter-list button:hover,
+.filter-list button[aria-selected="true"] {
+  background: var(--sea-soft);
+  color: var(--sea);
+}
+
+select {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  color: var(--ink);
+  cursor: pointer;
 }
 
 .chip, .more, .save {
