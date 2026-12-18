@@ -189,12 +189,9 @@ export function Directory() {
   <div className={browsing ? "stage home" : "stage desk"}>
     <div className={browsing ? "home-fold" : undefined}>
     <div className="stage-top">
-      {browsing ? (
-        <>
-          <h1 className="home-name">Atlys</h1>
-          <p className="home-tagline">Your one-stop shop for all publicly available APIs.</p>
-        </>
-      ) : null}
+      {browsing ? <h1 className="home-name">Atlys</h1> : null}
+      <div className={browsing ? "home-search" : undefined}>
+      {browsing ? <p className="home-tagline">Your one-stop shop for all publicly available APIs.</p> : null}
       <div className="search-row">
       <form className="search-form" role="search" onSubmit={(event) => event.preventDefault()}>
         <label className="search-label" htmlFor="api-search">
@@ -218,23 +215,24 @@ export function Directory() {
               </svg>
             </button>
           ) : null}
+          <div className="random-wrap">
+            <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random" aria-describedby="random-tip">
+              <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 3.5 28.5 10 16 16.5 3.5 10 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M3.5 10 16 16.5 16 29 3.5 22.5 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <path d="M28.5 10 16 16.5 16 29 28.5 22.5 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+                <circle cx="16" cy="10" r="1.35" fill="currentColor" />
+                <circle cx="8.2" cy="15.2" r="1.15" fill="currentColor" />
+                <circle cx="11.4" cy="21.6" r="1.15" fill="currentColor" />
+                <circle cx="20.6" cy="13.4" r="1.15" fill="currentColor" />
+                <circle cx="22.2" cy="18.2" r="1.15" fill="currentColor" />
+                <circle cx="23.8" cy="23" r="1.15" fill="currentColor" />
+              </svg>
+            </button>
+            <span id="random-tip" className="tip" role="tooltip">Picks a random API for you</span>
+          </div>
         </div>
       </form>
-      <div className="random-wrap">
-      <button type="button" className="chip random-btn" onClick={pickRandom} disabled={!catalog} aria-label="Random" aria-describedby="random-tip">
-        <svg viewBox="0 0 32 32" aria-hidden="true">
-          <path d="M16 3.5 28.5 10 16 16.5 3.5 10 Z" fill="currentColor" fillOpacity="0.16" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M3.5 10 16 16.5 16 29 3.5 22.5 Z" fill="currentColor" fillOpacity="0.08" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          <path d="M28.5 10 16 16.5 16 29 28.5 22.5 Z" fill="currentColor" fillOpacity="0.28" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
-          <circle cx="16" cy="10" r="1.35" fill="currentColor" />
-          <circle cx="8.2" cy="15.2" r="1.15" fill="currentColor" />
-          <circle cx="11.4" cy="21.6" r="1.15" fill="currentColor" />
-          <circle cx="20.6" cy="13.4" r="1.15" fill="currentColor" />
-          <circle cx="22.2" cy="18.2" r="1.15" fill="currentColor" />
-          <circle cx="23.8" cy="23" r="1.15" fill="currentColor" />
-        </svg>
-      </button>
-      <span id="random-tip" className="tip" role="tooltip">Picks a random API for you</span>
       </div>
       </div>
       {browsing ? null : (
